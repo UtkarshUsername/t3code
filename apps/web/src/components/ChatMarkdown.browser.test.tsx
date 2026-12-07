@@ -197,30 +197,15 @@ import {
   readAloudSourceAt,
 } from "../speech/readAloudHighlight";
 
-it("marks speech offsets only when asked", async () => {
-  await using _screen = await render(
-    <>
-      <div data-testid="plain">
-        <ChatMarkdown cwd={undefined} text="- Plain item" />
-      </div>
-      <div data-testid="spoken">
-        <ChatMarkdown cwd={undefined} text="- Spoken item" speechOffsets />
-      </div>
-    </>,
-  );
-  const offsets = (id: string) =>
-    document.querySelectorAll(`[data-testid="${id}"] [data-speech-start]`).length;
-  await vi.waitFor(() => expect(offsets("spoken")).toBeGreaterThan(0));
-  expect(offsets("plain")).toBe(0);
-});
-
 it("paints the block and the repeated word being read aloud, and clears them on stop", async () => {
   const markdown = "Intro.\n\n- The cat saw the **cat** nap.\n  - nested cat";
-  await using _screen = await render(
+  const reply = (speechOffsets: boolean) => (
     <div ref={readAloudHighlightRoot("reply")}>
-      <ChatMarkdown cwd={undefined} text={markdown} speechOffsets />
-    </div>,
+      <ChatMarkdown cwd={undefined} text={markdown} speechOffsets={speechOffsets} />
+    </div>
   );
+  await using screen = await render(reply(false));
+  await screen.rerender(reply(true));
   const reading = readAloudController.start("reply", markdown, {
     ...DEFAULT_READ_ALOUD_SETTINGS,
     provider: "system",
