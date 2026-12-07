@@ -1331,6 +1331,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     timestampFormat,
     routeThreadKey,
     threadRef: citationThreadRef,
+    readAloudEnabled: readAloudSettings.provider !== "off",
     markdownCwd,
     resolvedTheme,
     workspaceRoot,
